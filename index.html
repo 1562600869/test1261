@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>植物园导览预约与植物科普管理系统</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>🌿 植物园导览预约与植物科普管理系统</h1>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="today">今日导览</button>
+    <button class="tab-btn" data-tab="tours">导览团管理</button>
+    <button class="tab-btn" data-tab="plants">植物档案</button>
+    <button class="tab-btn" data-tab="stats">统计分析</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-today" class="tab-content active">
+    <div class="section-header">
+      <h2>📅 今日导览列表</h2>
+      <span id="today-date-label"></span>
+      <button class="btn-primary" onclick="loadTodayTours()">刷新</button>
+    </div>
+    <div id="today-tours-container"></div>
+  </section>
+
+  <section id="tab-tours" class="tab-content">
+    <div class="section-header">
+      <h2>🎫 导览团管理</h2>
+      <button class="btn-primary" onclick="openTourModal()">+ 新增导览团</button>
+    </div>
+    <div class="card">
+      <h3>导览团列表</h3>
+      <div id="tours-container"></div>
+    </div>
+  </section>
+
+  <section id="tab-plants" class="tab-content">
+    <div class="section-header">
+      <h2>🌱 植物档案管理</h2>
+      <button class="btn-primary" onclick="openPlantModal()">+ 录入植物</button>
+    </div>
+    <div class="card">
+      <div class="filter-row">
+        <label>类别筛选：</label>
+        <select id="plant-category-filter" onchange="loadPlants()">
+          <option value="">全部类别</option>
+          <option value="乔木">乔木</option>
+          <option value="灌木">灌木</option>
+          <option value="草本">草本</option>
+          <option value="藤本">藤本</option>
+          <option value="水生">水生</option>
+          <option value="多肉">多肉</option>
+        </select>
+      </div>
+      <div id="plants-container"></div>
+    </div>
+  </section>
+
+  <section id="tab-stats" class="tab-content">
+    <div class="section-header">
+      <h2>📊 统计分析</h2>
+    </div>
+    <div class="card">
+      <h3>某月各类别植物录入数量统计</h3>
+      <div class="filter-row">
+        <label>统计月份：</label>
+        <input type="month" id="stats-month" onchange="loadPlantStats()">
+        <button class="btn-secondary" onclick="loadPlantStats()">查询</button>
+      </div>
+      <div id="stats-container"></div>
+    </div>
+  </section>
+</main>
+
+<div id="tour-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>新增导览团</h3>
+      <button class="close-btn" onclick="closeTourModal()">&times;</button>
+    </div>
+    <form id="tour-form" onsubmit="createTour(event)">
+      <div class="form-group">
+        <label>导览名称 *</label>
+        <input type="text" id="tour-name" required>
+      </div>
+      <div class="form-group">
+        <label>日期时间 *</label>
+        <input type="datetime-local" id="tour-datetime" required>
+      </div>
+      <div class="form-group">
+        <label>最大人数 *</label>
+        <input type="number" id="tour-capacity" min="1" value="20" required>
+      </div>
+      <div class="form-group">
+        <label>导览员 *</label>
+        <input type="text" id="tour-guide" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeTourModal()">取消</button>
+        <button type="submit" class="btn-primary">创建</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="plant-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>录入植物档案</h3>
+      <button class="close-btn" onclick="closePlantModal()">&times;</button>
+    </div>
+    <form id="plant-form" onsubmit="createPlant(event)">
+      <div class="form-group">
+        <label>植物名 *</label>
+        <input type="text" id="plant-name" required>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>科 *</label>
+          <input type="text" id="plant-family" required>
+        </div>
+        <div class="form-group">
+          <label>属 *</label>
+          <input type="text" id="plant-genus" required>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>类别 *</label>
+          <select id="plant-category" required>
+            <option value="">请选择</option>
+            <option value="乔木">乔木</option>
+            <option value="灌木">灌木</option>
+            <option value="草本">草本</option>
+            <option value="藤本">藤本</option>
+            <option value="水生">水生</option>
+            <option value="多肉">多肉</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>花期月份 *</label>
+          <select id="plant-bloom" required>
+            <option value="">请选择</option>
+            <option value="1">1月</option>
+            <option value="2">2月</option>
+            <option value="3">3月</option>
+            <option value="4">4月</option>
+            <option value="5">5月</option>
+            <option value="6">6月</option>
+            <option value="7">7月</option>
+            <option value="8">8月</option>
+            <option value="9">9月</option>
+            <option value="10">10月</option>
+            <option value="11">11月</option>
+            <option value="12">12月</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>分布区域 *</label>
+        <input type="text" id="plant-area" placeholder="如：东门温室、西区花境" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closePlantModal()">取消</button>
+        <button type="submit" class="btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="register-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>游客报名</h3>
+      <button class="close-btn" onclick="closeRegisterModal()">&times;</button>
+    </div>
+    <div id="register-tour-info"></div>
+    <form id="register-form" onsubmit="createRegistration(event)">
+      <input type="hidden" id="register-tour-id">
+      <div class="form-group">
+        <label>游客姓名 *</label>
+        <input type="text" id="register-name" required>
+      </div>
+      <div class="form-group">
+        <label>手机号码 *</label>
+        <input type="tel" id="register-phone" pattern="[0-9]{11}" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeRegisterModal()">取消</button>
+        <button type="submit" class="btn-primary">确认报名</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
